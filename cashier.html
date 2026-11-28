@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chicken Balalm - الكاشير</title>
+    <style>
+        :root {
+            --shop-orange: #df5b16;
+            --comment-bg: #fffaf5;
+            --comment-border: #f0d8c5;
+            --text-dark: #1c1c1c;
+            --text-soft: #555555;
+            --accent-red: #b82914;
+            --accent-green: #168a4b;
+            --prep-amber: #c97a08;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--shop-orange);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px 14px 100px;
+        }
+
+        .auth-card {
+            max-width: 390px;
+            margin: 70px auto;
+            background: var(--comment-bg);
+            border: 1.5px solid var(--comment-border);
+            border-radius: 18px;
+            padding: 22px 20px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+        }
+
+        .auth-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent-red);
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1.5px solid var(--comment-border);
+            background: #fff;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: var(--accent-green);
+            color: #fff;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .auth-err {
+            color: var(--accent-red);
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-top: 10px;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        #cashierShell {
+            display: none;
+        }
+
+        .page-wrap {
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        .top-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .top-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .logout-mini-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .view-box {
+            display: none;
+        }
+
+        .view-box.active {
+            display: block;
+        }
+
+        .comments-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .order-rect {
+            background: var(--comment-bg);
+            border: 1.5px solid var(--comment-border);
+            border-radius: 16px;
+            padding: 15px 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rect-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.02rem;
+            color: var(--accent-red);
+        }
+
+        .rect-time {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-soft);
+        }
+
+        .rect-order-text {
+            font-size: 0.96rem;
+            line-height: 1.55;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .rect-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+            padding-top: 8px;
+            border-top: 1px dashed #e5ccb8;
+        }
+
+        .rect-total {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .tamam-btn {
+            background: var(--accent-green);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 18px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .tamam-btn.preparing {
+            background: var(--prep-amber);
+            color: #fff;
+        }
+
+        .empty-msg {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border-radius: 16px;
+            padding: 28px 16px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .menu-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .poster-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+            background: var(--shop-orange);
+        }
+
+        .poster-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .hotspot {
+            position: absolute;
+            background: transparent;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        .spot-smoky { top: 18%; left: 5%; width: 43%; height: 17%; }
+        .spot-sriracha { top: 18%; right: 5%; width: 43%; height: 17%; }
+        .spot-sweet-chili { top: 36%; left: 5%; width: 43%; height: 17%; }
+        .spot-bbq { top: 36%; right: 5%; width: 43%; height: 17%; }
+        .spot-ranch { top: 54%; left: 18%; width: 64%; height: 20%; }
+        .spot-cheddar-chili { top: 75%; left: 18%; width: 64%; height: 21%; }
+
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 250;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-bg.show {
+            display: flex;
+        }
+
+        .invoice-box {
+            background: #ffffff;
+            color: #1c1c1c;
+            width: 100%;
+            max-width: 390px;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        .inv-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #ddd;
+            margin-bottom: 14px;
+        }
+
+        .inv-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent-red);
+        }
+
+        .inv-close {
+            background: #f2f2f2;
+            color: #222;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .inv-table {
+            font-weight: 800;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .inv-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .inv-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.94rem;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f2ece6;
+        }
+
+        .inv-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-red);
+            padding-top: 6px;
+            margin-bottom: 16px;
+        }
+
+        .inv-done-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: var(--accent-green);
+            color: #fff;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .item-modal-card {
+            background: #fff;
+            color: #1c1c1c;
+            width: 100%;
+            max-width: 370px;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        .item-modal-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            display: block;
+            background: var(--shop-orange);
+        }
+
+        .item-modal-body {
+            padding: 16px;
+            text-align: center;
+        }
+
+        .item-modal-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+        }
+
+        .status-avail {
+            background: #e5f7ed;
+            color: #137a43;
+        }
+
+        .status-sold {
+            background: #feecec;
+            color: #b91c1c;
+        }
+
+        .toggle-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 999px;
+            background: var(--shop-orange);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.96rem;
+            cursor: pointer;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 400px;
+            background: #fffaf5;
+            border: 1.5px solid var(--comment-border);
+            border-radius: 999px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+            z-index: 200;
+        }
+
+        .nav-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 10px;
+            background: transparent;
+            color: #444;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .nav-btn.active {
+            background: var(--shop-orange);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card" id="authBox">
+        <div class="auth-title">دخول الكاشير</div>
+        <input type="email" class="auth-input" id="loginEmail" placeholder="البريد الإلكتروني">
+        <input type="password" class="auth-input" id="loginPass" placeholder="كلمة المرور">
+        <button type="button" class="auth-btn" id="loginBtn">تسجيل الدخول</button>
+        <div class="auth-err" id="authErr"></div>
+    </div>
+
+    <div id="cashierShell">
+        <div class="page-wrap">
+            <div class="top-strip">
+                <div class="top-title" id="topHeading">استقبال الطلبات</div>
+                <button type="button" class="logout-mini-btn" id="logoutBtn">خروج</button>
+            </div>
+
+            <section class="view-box active" id="ordersSection">
+                <div class="comments-feed" id="ordersFeed"></div>
+            </section>
+
+            <section class="view-box" id="menuSection">
+                <div class="menu-center">
+                    <div class="poster-wrap">
+                        <img id="posterImgEl" src="poster.jpg" alt="المنيو" class="poster-img">
+                        <button type="button" class="hotspot spot-smoky" onclick="openMenuItem('smoky')"></button>
+                        <button type="button" class="hotspot spot-sriracha" onclick="openMenuItem('sriracha')"></button>
+                        <button type="button" class="hotspot spot-sweet-chili" onclick="openMenuItem('sweet-chili')"></button>
+                        <button type="button" class="hotspot spot-bbq" onclick="openMenuItem('bbq')"></button>
+                        <button type="button" class="hotspot spot-ranch" onclick="openMenuItem('ranch')"></button>
+                        <button type="button" class="hotspot spot-cheddar-chili" onclick="openMenuItem('cheddar-chili')"></button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="modal-bg" id="invoiceModal" onclick="closeOnBg(event, 'invoiceModal')">
+            <div class="invoice-box">
+                <div class="inv-head">
+                    <div class="inv-title" id="invTitle">فاتورة طلب #1</div>
+                    <button type="button" class="inv-close" onclick="closeModal('invoiceModal')">✕</button>
+                </div>
+                <div class="inv-table" id="invTable">ترابيزة رقم 1</div>
+                <div class="inv-lines" id="invLines"></div>
+                <div class="inv-total">
+                    <span>الإجمالي</span>
+                    <span id="invTotal">0 جنيه</span>
+                </div>
+                <button type="button" class="inv-done-btn" onclick="finishInvoiceOrder()">إغلاق الفاتورة</button>
+            </div>
+        </div>
+
+        <div class="modal-bg" id="itemModal" onclick="closeOnBg(event, 'itemModal')">
+            <div class="item-modal-card">
+                <img id="mImg" src="" alt="" class="item-modal-img">
+                <div class="item-modal-body">
+                    <div class="item-modal-name" id="mName">الصنف</div>
+                    <div class="status-pill status-avail" id="mStatus">متاح</div>
+                    <button type="button" class="toggle-btn" id="mToggleBtn" onclick="toggleItemStatus()">تغيير إلى خلص</button>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button type="button" class="nav-btn active" id="btnTabOrders" onclick="showTab('orders')">
+                <span>📥</span>
+                <span>استقبال الطلبات</span>
+            </button>
+            <button type="button" class="nav-btn" id="btnTabMenu" onclick="showTab('menu')">
+                <span>📋</span>
+                <span>المنيو</span>
+            </button>
+        </nav>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATtugB3dYHnzb7Y5KprFOVp-b-0A4g47Q",
+            authDomain: "chicken-balalm-2e12f.firebaseapp.com",
+            databaseURL: "https://chicken-balalm-2e12f-default-rtdb.firebaseio.com",
+            projectId: "chicken-balalm-2e12f",
+            storageBucket: "chicken-balalm-2e12f.firebasestorage.app",
+            messagingSenderId: "1020516755364",
+            appId: "1:1020516755364:web:b9c74611cbf75e57bac331",
+            measurementId: "G-SJCCY2TD2Z"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const ordersRef = ref(db, "orders");
+        const menuStatusRef = ref(db, "menuStatus");
+
+        function makePosterSvg() {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750" viewBox="0 0 500 750">
+                <rect width="500" height="750" fill="#df5b16"/>
+                <text x="250" y="72" text-anchor="middle" fill="#fff" font-size="28" font-weight="bold" font-family="Tahoma, sans-serif">CHICKEN BALALM</text>
+                <text x="250" y="108" text-anchor="middle" fill="#ffdf9e" font-size="22" font-weight="bold" font-family="Tahoma, sans-serif">قسم الفتات</text>
+
+                <rect x="25" y="135" width="215" height="128" rx="16" fill="#fff8f0"/>
+                <text x="132" y="192" text-anchor="middle" fill="#1c1c1c" font-size="22" font-weight="bold" font-family="Tahoma, sans-serif">فتة سموكي</text>
+                <text x="132" y="226" text-anchor="middle" fill="#b82914" font-size="20" font-weight="bold" font-family="Tahoma, sans-serif">170 جنيه</text>
+
+                <rect x="260" y="135" width="215" height="128" rx="16" fill="#fff8f0"/>
+                <text x="367" y="192" text-anchor="middle" fill="#1c1c1c" font-size="22" font-weight="bold" font-family="Tahoma, sans-serif">فتة سيراتشا</text>
+                <text x="367" y="226" text-anchor="middle" fill="#b82914" font-size="20" font-weight="bold" font-family="Tahoma, sans-serif">170 جنيه</text>
+
+                <rect x="25" y="270" width="215" height="128" rx="16" fill="#fff8f0"/>
+                <text x="132" y="327" text-anchor="middle" fill="#1c1c1c" font-size="22" font-weight="bold" font-family="Tahoma, sans-serif">فتة سويت شيلي</text>
+                <text x="132" y="361" text-anchor="middle" fill="#b82914" font-size="20" font-weight="bold" font-family="Tahoma, sans-serif">170 جنيه</text>
+
+                <rect x="260" y="270" width="215" height="128" rx="16" fill="#fff8f0"/>
+                <text x="367" y="327" text-anchor="middle" fill="#1c1c1c" font-size="22" font-weight="bold" font-family="Tahoma, sans-serif">فتة باربيكيو</text>
+                <text x="367" y="361" text-anchor="middle" fill="#b82914" font-size="20" font-weight="bold" font-family="Tahoma, sans-serif">170 جنيه</text>
+
+                <rect x="90" y="405" width="320" height="150" rx="16" fill="#fff8f0"/>
+                <text x="250" y="472" text-anchor="middle" fill="#1c1c1c" font-size="24" font-weight="bold" font-family="Tahoma, sans-serif">فتة رانش</text>
+                <text x="250" y="510" text-anchor="middle" fill="#b82914" font-size="21" font-weight="bold" font-family="Tahoma, sans-serif">170 جنيه</text>
+
+                <rect x="90" y="562" width="320" height="150" rx="16" fill="#fff8f0"/>
+                <text x="250" y="629" text-anchor="middle" fill="#1c1c1c" font-size="23" font-weight="bold" font-family="Tahoma, sans-serif">فتة شيدر سويت شيلي</text>
+                <text x="250" y="667" text-anchor="middle" fill="#b82914" font-size="21" font-weight="bold" font-family="Tahoma, sans-serif">170 جنيه</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        function makeItemSvg(label) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+                <rect width="400" height="300" fill="#df5b16"/>
+                <text x="200" y="142" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="bold" font-family="Tahoma, sans-serif">${label}</text>
+                <text x="200" y="178" text-anchor="middle" fill="#ffdf9e" font-size="20" font-weight="bold" font-family="Tahoma, sans-serif">170 جنيه</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        function attachSmartImage(imgEl, candidates, fallbackSrc) {
+            let idx = 0;
+            imgEl.onerror = () => {
+                idx++;
+                if (idx < candidates.length) {
+                    imgEl.src = candidates[idx];
+                } else {
+                    imgEl.onerror = null;
+                    imgEl.src = fallbackSrc;
+                }
+            };
+            imgEl.src = candidates[0];
+        }
+
+        const posterEl = document.getElementById("posterImgEl");
+        attachSmartImage(
+            posterEl,
+            ["poster.jpg", "47265 - نسخة.jpg", "47265.jpg"],
+            makePosterSvg()
+        );
+
+        const menuItems = {
+            "smoky": {
+                name: "فتة سموكي",
+                price: 170,
+                candidates: ["smoky.jpg", "47264 - نسخة.jpg", "47264.jpg"],
+                available: true
+            },
+            "sriracha": {
+                name: "فتة سيراتشا",
+                price: 170,
+                candidates: ["smoky.jpg", "47264 - نسخة.jpg", "47264.jpg"],
+                available: true
+            },
+            "sweet-chili": {
+                name: "فتة سويت شيلي",
+                price: 170,
+                candidates: ["sweetchili.jpg", "47261 - نسخة.jpg", "47261.jpg"],
+                available: true
+            },
+            "bbq": {
+                name: "فتة باربيكيو",
+                price: 170,
+                candidates: ["bbq.jpg", "47260 - نسخة.jpg", "47260.jpg"],
+                available: true
+            },
+            "ranch": {
+                name: "فتة رانش",
+                price: 170,
+                candidates: ["ranch.jpg", "47259 - نسخة.jpg", "47259.jpg"],
+                available: true
+            },
+            "cheddar-chili": {
+                name: "فتة شيدر سويت شيلي",
+                price: 170,
+                candidates: ["poster.jpg", "47265 - نسخة.jpg", "47265.jpg"],
+                available: true
+            }
+        };
+
+        let orders = [];
+        let activeInvoiceKey = null;
+        let selectedKey = null;
+        let unsubOrders = null;
+        let unsubMenu = null;
+
+        document.getElementById("loginBtn").onclick = () => {
+            const email = document.getElementById("loginEmail").value.trim();
+            const pass = document.getElementById("loginPass").value;
+            const err = document.getElementById("authErr");
+            err.textContent = "";
+            if (!email || !pass) {
+                err.textContent = "أدخل البريد الإلكتروني وكلمة المرور.";
+                return;
+            }
+            signInWithEmailAndPassword(auth, email, pass).catch(() => {
+                err.textContent = "بيانات الدخول غير صحيحة.";
+            });
+        };
+
+        document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+        onAuthStateChanged(auth, (user) => {
+            document.getElementById("authBox").style.display = user ? "none" : "block";
+            document.getElementById("cashierShell").style.display = user ? "block" : "none";
+            if (user) {
+                startSync();
+            } else {
+                if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+                if (unsubMenu) { unsubMenu(); unsubMenu = null; }
+            }
+        });
+
+        function startSync() {
+            unsubMenu = onValue(menuStatusRef, (snap) => {
+                const statusMap = snap.val() || {};
+                Object.keys(menuItems).forEach((k) => {
+                    menuItems[k].available = statusMap[k] !== true;
+                });
+                if (selectedKey) syncItemStatus();
+            });
+
+            unsubOrders = onValue(ordersRef, (snap) => {
+                const raw = snap.val() || {};
+                orders = Object.entries(raw).map(([key, val]) => {
+                    const itemsList = Array.isArray(val.items)
+                        ? val.items
+                        : Object.values(val.items || {});
+                    return {
+                        key,
+                        table: val.table || "ترابيزة 1",
+                        time: val.time || "",
+                        createdAt: val.createdAt || 0,
+                        status: val.status || "new",
+                        orderCode: val.orderCode || "",
+                        items: itemsList
+                    };
+                }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderOrders();
+            });
+        }
+
+        function showTab(tab) {
+            const isOrders = tab === "orders";
+            document.getElementById("ordersSection").classList.toggle("active", isOrders);
+            document.getElementById("menuSection").classList.toggle("active", !isOrders);
+            document.getElementById("btnTabOrders").classList.toggle("active", isOrders);
+            document.getElementById("btnTabMenu").classList.toggle("active", !isOrders);
+            document.getElementById("topHeading").textContent = isOrders ? "استقبال الطلبات" : "المنيو";
+        }
+        window.showTab = showTab;
+
+        function totalOf(items) {
+            return (items || []).reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+        }
+
+        function pressTamam(orderKey) {
+            const order = orders.find(o => o.key === orderKey);
+            if (!order) return;
+
+            activeInvoiceKey = orderKey;
+            const shortCode = (order.orderCode || orderKey.slice(-4)).replace(/^#/, "").toUpperCase();
+            document.getElementById("invTitle").textContent = `فاتورة طلب #${shortCode}`;
+            document.getElementById("invTable").textContent = `${order.table} • ${order.time}`;
+            document.getElementById("invLines").innerHTML = (order.items || []).map(it => {
+                const title = it.name || it.title || "صنف";
+                const qty = Number(it.qty) || 1;
+                const price = Number(it.price) || 0;
+                return `
+                    <div class="inv-line">
+                        <span>${title} × ${qty}</span>
+                        <strong>${price * qty} جنيه</strong>
+                    </div>
+                `;
+            }).join("");
+            document.getElementById("invTotal").textContent = `${totalOf(order.items)} جنيه`;
+
+            document.getElementById("invoiceModal").classList.add("show");
+        }
+        window.pressTamam = pressTamam;
+
+        function finishInvoiceOrder() {
+            const targetKey = activeInvoiceKey;
+            closeModal("invoiceModal");
+            activeInvoiceKey = null;
+            if (!targetKey) return;
+
+            const currentOrder = orders.find(o => o.key === targetKey);
+            if (currentOrder) {
+                currentOrder.status = "preparing";
+                renderOrders();
+            }
+            update(ref(db, `orders/${targetKey}`), { status: "preparing" });
+        }
+        window.finishInvoiceOrder = finishInvoiceOrder;
+
+        function renderOrders() {
+            const feed = document.getElementById("ordersFeed");
+            if (orders.length === 0) {
+                feed.innerHTML = `<div class="empty-msg">مفيش طلبات جديدة دلوقتي</div>`;
+                return;
+            }
+
+            feed.innerHTML = orders.map(o => {
+                const itemsText = (o.items || []).map(it => `${it.name || it.title || "صنف"} (${it.qty || 1})`).join("، ");
+                const total = totalOf(o.items);
+                const isPreparing = o.status === "preparing";
+                const btnLabel = isPreparing ? "قيد التحضير" : "تمام";
+                const btnClass = isPreparing ? "tamam-btn preparing" : "tamam-btn";
+
+                return `
+                    <div class="order-rect">
+                        <div class="rect-top">
+                            <span>${o.table}</span>
+                            <span class="rect-time">${o.time}</span>
+                        </div>
+                        <div class="rect-order-text">طالبة: ${itemsText}</div>
+                        <div class="rect-bottom">
+                            <span class="rect-total">الأوردر عامل: ${total} جنيه</span>
+                            <button type="button" class="${btnClass}" onclick="pressTamam('${o.key}')">${btnLabel}</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function openMenuItem(key) {
+            const item = menuItems[key];
+            if (!item) return;
+            selectedKey = key;
+
+            const img = document.getElementById("mImg");
+            attachSmartImage(img, item.candidates, makeItemSvg(item.name));
+
+            document.getElementById("mName").textContent = item.name;
+            syncItemStatus();
+            document.getElementById("itemModal").classList.add("show");
+        }
+        window.openMenuItem = openMenuItem;
+
+        function syncItemStatus() {
+            const item = menuItems[selectedKey];
+            if (!item) return;
+            const badge = document.getElementById("mStatus");
+            const btn = document.getElementById("mToggleBtn");
+
+            if (item.available) {
+                badge.textContent = "متاح";
+                badge.className = "status-pill status-avail";
+                btn.textContent = "تغيير إلى خلص";
+            } else {
+                badge.textContent = "خلص";
+                badge.className = "status-pill status-sold";
+                btn.textContent = "تعيين كـ متاح";
+            }
+        }
+
+        function toggleItemStatus() {
+            if (!selectedKey || !menuItems[selectedKey]) return;
+            const nextAvailable = !menuItems[selectedKey].available;
+            menuItems[selectedKey].available = nextAvailable;
+            syncItemStatus();
+            set(ref(db, `menuStatus/${selectedKey}`), !nextAvailable);
+        }
+        window.toggleItemStatus = toggleItemStatus;
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("show");
+        }
+        window.closeModal = closeModal;
+
+        function closeOnBg(event, id) {
+            if (event.target.id === id) {
+                closeModal(id);
+            }
+        }
+        window.closeOnBg = closeOnBg;
+    </script>
+</body>
+</html>
